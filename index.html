@@ -131,7 +131,9 @@
         }
 
         .hero-start-btn {
+            display: block;
             width: 100%;
+            box-sizing: border-box;
             padding: 17px 18px;
             border: 0;
             border-radius: 13px;
@@ -139,6 +141,8 @@
             color: var(--primary-dark);
             font-size: 17px;
             font-weight: 800;
+            text-align: center;
+            text-decoration: none;
             cursor: pointer;
             box-shadow: 0 8px 20px rgba(0,0,0,.18);
         }
@@ -514,12 +518,15 @@
             display: block; width: 100%; margin: 25px 0 0 0; padding: 18px;
             background-color: var(--primary-color); color: white; text-align: center;
             font-size: 18px; font-weight: bold; border: none; border-radius: 12px;
+            box-sizing: border-box; text-decoration: none;
             cursor: pointer; box-shadow: 0 4px 12px rgba(0, 78, 146, 0.2); transition: 0.2s;
         }
         .start-btn:hover { background-color: var(--primary-dark); }
 
         /* --- 자가진단 폼 --- */
         #diag-page { display: none; animation: fadeIn 0.4s; }
+        #diag-page:target { display: block !important; }
+        body:has(#diag-page:target) #intro-page { display: none !important; }
         .diag-header {
             position: sticky;
             top: 0;
@@ -539,6 +546,7 @@
         }
         .diag-header h1 { font-size:18px; margin:0; color:var(--primary-dark); text-align: center; }
         .back-home-btn {
+            display: inline-block;
             border: 0;
             background: #edf5fc;
             color: var(--primary-dark);
@@ -546,6 +554,7 @@
             padding: 9px 10px;
             font-size: 13px;
             font-weight: 800;
+            text-decoration: none;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -688,7 +697,7 @@
                 <span class="hero-chip">✓ 1:1 취업상담</span>
                 <span class="hero-chip">✓ 훈련·일경험 연계</span>
             </div>
-            <button type="button" class="hero-start-btn" onclick="startDiagnosis()">내가 받을 수 있는 도움 1분 확인 →</button>
+            <a href="#diag-page" class="hero-start-btn diag-start-link">내가 받을 수 있는 도움 1분 확인 →</a>
             <p class="hero-microcopy">이름·연락처 입력 없이 바로 확인 · 상담 및 지원서비스 무료</p>
         </div>
 
@@ -878,15 +887,16 @@
             <div class="support-cta-box">
                 <strong>어떤 지원이 필요한지 아직 모르겠다면?</strong>
                 <span>1분 모의진단으로 참여 가능성과 가까운 상담센터부터 확인해 보세요.</span>
-                <button type="button" class="start-btn" onclick="startDiagnosis()">🎯 1분 자가진단 시작하기</button>
+                <a href="#diag-page" class="start-btn diag-start-link">🎯 1분 자가진단 시작하기</a>
                 <small>이름·연락처 입력 없이 확인 · 최종 자격은 고용센터 심사로 결정</small>
             </div>
         </section>
+    </div>
 
     <div id="diag-page">
         <div class="diag-header">
             <div class="diag-header-row">
-                <button type="button" class="back-home-btn" onclick="goHome()">← 처음으로</button>
+                <a href="#" class="back-home-btn">← 처음으로</a>
                 <h1>내 혜택 알아보기</h1>
                 <span id="progress-label" class="progress-label">0%</span>
             </div>
@@ -1065,12 +1075,8 @@
 
     function startDiagnosis() {
         showDiagnosis();
-        if (location.hash !== '#diagnosis') {
-            try {
-                history.pushState({ view: 'diagnosis' }, '', '#diagnosis');
-            } catch (e) {
-                location.hash = 'diagnosis';
-            }
+        if (location.hash !== '#diag-page') {
+            location.hash = 'diag-page';
         }
     }
 
@@ -1088,20 +1094,17 @@
     }
 
     function goHome() {
-        if (location.hash === '#diagnosis') {
-            history.back();
-        } else {
-            showIntro();
-        }
+        showIntro();
+        if (location.hash) location.hash = '';
     }
 
     window.addEventListener('popstate', function() {
-        if (location.hash === '#diagnosis') showDiagnosis();
+        if (location.hash === '#diag-page') showDiagnosis();
         else showIntro();
     });
 
     window.addEventListener('hashchange', function() {
-        if (location.hash === '#diagnosis') showDiagnosis();
+        if (location.hash === '#diag-page') showDiagnosis();
         else showIntro();
     });
 
@@ -1492,6 +1495,13 @@
         select.addEventListener('change', updateProgress);
     });
 
+    document.querySelectorAll('.diag-start-link').forEach(link => {
+        link.addEventListener('click', showDiagnosis);
+    });
+
+    const homeLink = document.querySelector('.back-home-btn');
+    if (homeLink) homeLink.addEventListener('click', showIntro);
+
     document.querySelectorAll('.support-item').forEach(item => {
         item.addEventListener('toggle', function() {
             if (!this.open) return;
@@ -1501,7 +1511,7 @@
         });
     });
 
-    if (location.hash === '#diagnosis') {
+    if (location.hash === '#diag-page') {
         showDiagnosis();
     } else {
         try {
